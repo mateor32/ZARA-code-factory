@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZARA Supply Chain - Ventas</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body class="app-body">
+  <header class="app-header" id="app-header">
+    <h1 id="app-title">ZARA Supply Chain</h1>
+    <div class="app-user">
+      <span id="current-user" data-testid="current-user"></span>
+      <button id="logout-button" data-testid="logout-button" class="btn btn-secondary">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <nav class="app-nav" id="app-nav">
+    <a href="dashboard.html" id="nav-dashboard" data-testid="nav-dashboard" class="nav-link">Dashboard</a>
+    <a href="users.html" id="nav-users" data-testid="nav-users" class="nav-link">Usuarios</a>
+    <a href="roles.html" id="nav-roles" data-testid="nav-roles" class="nav-link">Roles</a>
+    <a href="categories.html" id="nav-categories" data-testid="nav-categories" class="nav-link">Categorías</a>
+    <a href="templates.html" id="nav-templates" data-testid="nav-templates" class="nav-link">Templates</a>
+    <a href="sales.html" id="nav-sales" data-testid="nav-sales" class="nav-link active">Ventas</a>
+  </nav>
+
+  <main class="app-main" id="sales-main">
+    <section class="page-header">
+      <h2 id="sales-title">Gestión de ventas</h2>
+      <button id="sales-refresh" data-testid="sales-refresh" class="btn btn-secondary">Refrescar</button>
+    </section>
+
+    <section class="card" id="sales-form-card">
+      <h3>Registrar nueva venta</h3>
+      <form id="sales-form" class="form-inline" novalidate>
+        <div class="form-group">
+          <label for="sale-template">Template</label>
+          <select id="sale-template" data-testid="sale-template">
+            <option value="">Selecciona un template</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sale-quantity">Cantidad</label>
+          <input type="number" id="sale-quantity" data-testid="sale-quantity" min="1" value="1" required />
+        </div>
+        <div class="form-group">
+          <label for="sale-price">Precio unitario</label>
+          <input type="number" id="sale-price" data-testid="sale-price" min="0" step="0.01" required />
+        </div>
+        <button type="submit" id="sale-create" data-testid="sale-create" class="btn btn-primary">Registrar</button>
+      </form>
+    </section>
+
+    <section class="card" id="sales-list-card">
+      <h3>Listado de ventas</h3>
+      <table class="data-table" id="sales-table" data-testid="sales-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Template</th>
+            <th>Cantidad</th>
+            <th>Precio</th>
+            <th>Total</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody id="sales-tbody" data-testid="sales-tbody">
+        </tbody>
+      </table>
+    </section>
+
+    <div id="sales-message" data-testid="sales-message" class="message" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/sales.js"></script>
+</body>
+</html>

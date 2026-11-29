@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZARA Supply Chain - Dashboard</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body class="app-body">
+  <header class="app-header" id="app-header">
+    <h1 id="app-title">ZARA Supply Chain</h1>
+    <div class="app-user">
+      <span id="current-user" data-testid="current-user"></span>
+      <button id="logout-button" data-testid="logout-button" class="btn btn-secondary">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <nav class="app-nav" id="app-nav">
+    <a href="dashboard.html" id="nav-dashboard" data-testid="nav-dashboard" class="nav-link active">Dashboard</a>
+    <a href="users.html" id="nav-users" data-testid="nav-users" class="nav-link">Usuarios</a>
+    <a href="roles.html" id="nav-roles" data-testid="nav-roles" class="nav-link">Roles</a>
+    <a href="categories.html" id="nav-categories" data-testid="nav-categories" class="nav-link">Categorías</a>
+    <a href="templates.html" id="nav-templates" data-testid="nav-templates" class="nav-link">Templates</a>
+    <a href="sales.html" id="nav-sales" data-testid="nav-sales" class="nav-link">Ventas</a>
+  </nav>
+
+  <main class="app-main" id="dashboard-main">
+    <section class="page-header">
+      <h2 id="dashboard-title">Dashboard</h2>
+      <p id="dashboard-subtitle">Resumen general del sistema</p>
+    </section>
+
+    <section class="dashboard-grid" id="dashboard-grid">
+      <article class="card stat-card" id="stat-users-card">
+        <h3>Usuarios</h3>
+        <p class="stat-value" id="stat-users-count" data-testid="stat-users-count">--</p>
+      </article>
+      <article class="card stat-card" id="stat-roles-card">
+        <h3>Roles</h3>
+        <p class="stat-value" id="stat-roles-count" data-testid="stat-roles-count">--</p>
+      </article>
+      <article class="card stat-card" id="stat-categories-card">
+        <h3>Categorías</h3>
+        <p class="stat-value" id="stat-categories-count" data-testid="stat-categories-count">--</p>
+      </article>
+      <article class="card stat-card" id="stat-templates-card">
+        <h3>Templates</h3>
+        <p class="stat-value" id="stat-templates-count" data-testid="stat-templates-count">--</p>
+      </article>
+    </section>
+
+    <div id="dashboard-message" data-testid="dashboard-message" class="message" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>

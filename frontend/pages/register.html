@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZARA Supply Chain - Registro</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body class="auth-body">
+  <main class="auth-container" id="register-container">
+    <section class="auth-card" id="register-card">
+      <header class="auth-header">
+        <h1 id="register-title">Crear cuenta</h1>
+        <p id="register-subtitle">Completa el formulario para registrarte</p>
+      </header>
+
+      <form id="register-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="register-name">Nombre completo</label>
+          <input
+            type="text"
+            id="register-name"
+            name="name"
+            data-testid="register-name"
+            placeholder="Nombre Apellido"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="register-email">Correo electrónico</label>
+          <input
+            type="email"
+            id="register-email"
+            name="email"
+            data-testid="register-email"
+            placeholder="correo@ejemplo.com"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="register-password">Contraseña</label>
+          <input
+            type="password"
+            id="register-password"
+            name="password"
+            data-testid="register-password"
+            placeholder="********"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="register-password-confirm">Confirmar contraseña</label>
+          <input
+            type="password"
+            id="register-password-confirm"
+            name="passwordConfirm"
+            data-testid="register-password-confirm"
+            placeholder="********"
+            required
+          />
+        </div>
+
+        <button type="submit" id="register-submit" data-testid="register-submit" class="btn btn-primary">
+          Registrarme
+        </button>
+
+        <div id="register-message" data-testid="register-message" class="message" role="status" aria-live="polite"></div>
+
+        <p class="auth-footer">
+          ¿Ya tienes cuenta?
+          <a id="go-to-login" href="../index.html">Iniciar sesión</a>
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/register.js"></script>
+</body>
+</html>

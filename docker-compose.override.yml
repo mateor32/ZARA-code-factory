@@ -1,0 +1,7 @@
+# Override local automático — docker compose lo lee si existe.
+# Reemplaza el Dockerfile por Dockerfile.local (que no usa ./mvnw con CRLF).
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.local

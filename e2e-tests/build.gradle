@@ -1,0 +1,96 @@
+plugins {
+    id 'java'
+    id 'net.serenity-bdd.serenity-gradle-plugin' version '4.2.14'
+}
+
+group = 'com.zara.e2e'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+// ---- Codificación UTF-8 obligatoria (Windows por defecto usa CP1252) ----
+compileJava {
+    options.encoding = 'UTF-8'
+}
+compileTestJava {
+    options.encoding = 'UTF-8'
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    serenityVersion    = '4.2.14'
+    cucumberVersion    = '7.18.1'
+    junitPlatform      = '1.11.0'
+    junitJupiter       = '5.11.0'
+    assertjVersion     = '3.26.3'
+    slf4jVersion       = '2.0.13'
+    seleniumVersion    = '4.23.1'
+    lombokVersion      = '1.18.34'
+}
+
+dependencies {
+    // Serenity Core + Screenplay
+    implementation "net.serenity-bdd:serenity-core:${serenityVersion}"
+    implementation "net.serenity-bdd:serenity-screenplay:${serenityVersion}"
+    implementation "net.serenity-bdd:serenity-screenplay-webdriver:${serenityVersion}"
+    implementation "net.serenity-bdd:serenity-ensure:${serenityVersion}"
+
+    // Cucumber + Serenity bridge
+    testImplementation "net.serenity-bdd:serenity-cucumber:${serenityVersion}"
+    testImplementation "io.cucumber:cucumber-java:${cucumberVersion}"
+    testImplementation "io.cucumber:cucumber-junit-platform-engine:${cucumberVersion}"
+
+    // JUnit 5 Platform (Cucumber engine runs through it)
+    testImplementation "org.junit.platform:junit-platform-suite:${junitPlatform}"
+    testImplementation "org.junit.jupiter:junit-jupiter:${junitJupiter}"
+    testRuntimeOnly   "org.junit.platform:junit-platform-launcher:${junitPlatform}"
+
+    // Selenium (ya viene con serenity, dejamos explícito)
+    implementation "org.seleniumhq.selenium:selenium-java:${seleniumVersion}"
+
+    // Assertions y utilidades
+    implementation "org.assertj:assertj-core:${assertjVersion}"
+    implementation "org.slf4j:slf4j-simple:${slf4jVersion}"
+
+    // Lombok (opcional)
+    compileOnly "org.projectlombok:lombok:${lombokVersion}"
+    annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+    testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
+    testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "passed", "failed", "skipped"
+        showStandardStreams = true
+        exceptionFormat = 'full'
+    }
+    systemProperties System.getProperties()
+    // Fuerza UTF-8 en la JVM que ejecuta los tests (lectura de .feature, logs, etc.)
+    systemProperty 'file.encoding', 'UTF-8'
+    systemProperty 'cucumber.features.encoding', 'UTF-8'
+    jvmArgs '-Dfile.encoding=UTF-8', '-Dsun.jnu.encoding=UTF-8'
+}
+
+serenity {
+    reports = ["single-page-html"]
+}
+
+tasks.register('verifyReports') {
+    group = 'verification'
+    description = 'Genera los reportes de Serenity (alias de aggregate)'
+    dependsOn 'aggregate'
+}
