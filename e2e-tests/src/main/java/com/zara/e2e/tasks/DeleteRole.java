@@ -8,6 +8,9 @@ import net.serenitybdd.screenplay.Tasks;
 import net.serenitybdd.screenplay.actions.Click;
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.NoAlertPresentException;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.Duration;
 import org.openqa.selenium.WebDriver;
 import net.serenitybdd.screenplay.abilities.BrowseTheWeb;
 
@@ -27,12 +30,12 @@ public class DeleteRole implements Task {
     @Override
     public <T extends Actor> void performAs(T actor) {
         actor.attemptsTo(
-                Click.on(RolesPage.deleteButtonForRow(name)),
-                Wait.during(200)
+                Click.on(RolesPage.deleteButtonForRow(name))
         );
         try {
             WebDriver driver = BrowseTheWeb.as(actor).getDriver();
-            Alert alert = driver.switchTo().alert();
+            Alert alert = new WebDriverWait(driver, Duration.ofSeconds(3))
+                    .until(ExpectedConditions.alertIsPresent());
             alert.accept();
         } catch (NoAlertPresentException ignored) {
             // El frontend puede no mostrar confirm en algunos navegadores

@@ -1,6 +1,5 @@
 package com.zara.e2e.stepdefinitions.registro;
 
-import com.zara.e2e.interactions.WaitForMessage;
 import com.zara.e2e.models.TestData;
 import com.zara.e2e.questions.TheMessage;
 import com.zara.e2e.tasks.OpenPage;
@@ -13,6 +12,8 @@ import io.cucumber.java.es.Dado;
 import io.cucumber.java.es.Entonces;
 import net.serenitybdd.screenplay.actors.OnStage;
 import net.serenitybdd.screenplay.ensure.Ensure;
+import net.serenitybdd.screenplay.matchers.WebElementStateMatchers;
+import net.serenitybdd.screenplay.waits.WaitUntil;
 
 public class RegistroStepDefinition {
 
@@ -60,8 +61,8 @@ public class RegistroStepDefinition {
     @Entonces("debería ver un mensaje de registro que contenga {string}")
     public void deberiaVerMensajeDeRegistro(String fragmento) {
         OnStage.theActorInTheSpotlight().attemptsTo(
-                WaitForMessage.toAppear(RegisterPage.MESSAGE),
-                Ensure.that(TheMessage.displayedOn(RegisterPage.MESSAGE)).containsIgnoringCase(fragmento)
+                WaitUntil.the(RegisterPage.ERROR_MESSAGE, WebElementStateMatchers.isVisible()),
+                Ensure.that(TheMessage.displayedOn(RegisterPage.ERROR_MESSAGE)).containsIgnoringCase(fragmento)
         );
     }
 }

@@ -23,6 +23,8 @@ public class CategoriesPage extends PageObject {
             Target.the("botón refrescar categorías").locatedBy("#categories-refresh");
     public static final Target MESSAGE =
             Target.the("mensaje de categorías").locatedBy("#categories-message");
+    public static final Target SUCCESS_MESSAGE =
+            Target.the("confirmación de creación de categoría").locatedBy("#categories-message.success");
     public static final Target TABLE =
             Target.the("tabla de categorías").locatedBy("#categories-table");
     public static final Target TABLE_BODY =

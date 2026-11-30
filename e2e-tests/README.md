@@ -3,7 +3,7 @@
 Proyecto de automatización end-to-end del frontend de **ZARA Supply Chain**, construido con **Serenity BDD**, el patrón **Screenplay** y **Cucumber + Gherkin en español**.
 
 El frontend bajo prueba (ubicado en `../frontend`) consume la API pública
-`https://supplychain-api-dzmc.onrender.com`.
+`http://localhost:8081`.
 
 ---
 
@@ -11,8 +11,8 @@ El frontend bajo prueba (ubicado en `../frontend`) consume la API pública
 
 | Componente       | Versión  |
 |------------------|----------|
-| Java             | 17       |
-| Gradle           | 8.x      |
+| Java             | 21       |
+| Gradle           | 8.10     |
 | Serenity BDD     | 4.2.x    |
 | Cucumber         | 7.18.x   |
 | Selenium         | 4.23.x   |
@@ -58,10 +58,10 @@ e2e-tests/
 
 ## Requisitos previos
 
-- JDK 17+
+- JDK 21
 - Gradle (o usar el wrapper del proyecto raíz si se agrega)
 - Google Chrome instalado (el driver se descarga automáticamente)
-- Un servidor local sirviendo `../frontend` en el puerto 8080
+- Frontend local en 8080 y API local en 8081, con PostgreSQL disponible.
 
 ### Servir el frontend localmente
 
@@ -87,11 +87,13 @@ Para apuntar a otra URL se usa:
 
 ```bash
 # Todos los features
-./gradlew clean test aggregate
+./gradlew.bat clean test aggregate --rerun-tasks
 
 # Filtrando por tags
-./gradlew test -Dcucumber.filter.tags="@autenticacion"
-./gradlew test -Dcucumber.filter.tags="@roles and not @eliminar"
+./gradlew.bat clean test aggregate -Pmodule=autenticacion --rerun-tasks
+./gradlew.bat clean test aggregate -Pmodule=registro --rerun-tasks
+./gradlew.bat clean test aggregate -Pmodule=roles --rerun-tasks
+./gradlew.bat clean test aggregate -Pmodule=catalogo --rerun-tasks
 
 # Con pausa demo (útil para presentaciones)
 ./gradlew test -Ddemo.pausa=true -Ddemo.pausa.ms=800
@@ -102,7 +104,8 @@ Para apuntar a otra URL se usa:
 
 El reporte HTML queda en:
 ```
-build/reports/serenity/index.html
+target/site/serenity/index.html
+build/reports/tests/test/index.html
 ```
 
 ---
@@ -121,9 +124,55 @@ atributos `data-testid` en las filas (`[data-testid='role-row']`) para mantener
 los selectores robustos.
 
 ### Datos únicos
-`TestData` genera nombres y correos únicos combinando `System.currentTimeMillis()`
-con un `AtomicInteger`, para que las ejecuciones en paralelo o repetidas no
-colisionen.
+`TestData` genera nombres y correos únicos con UUID y contador. Los nombres
+explícitos de los escenarios conservan su prefijo y reciben un sufijo único.
+El hook registra los nombres reservados por cada escenario y, al finalizar,
+busca el ID exacto mediante la API autenticada del navegador. Elimina primero
+templates, después categorías y finalmente roles. Solo elimina coincidencias
+exactas de nombres generados en el escenario actual. El escenario negativo de
+template reserva su nombre antes del intento, comprueba que no existía y verifica
+por API que siga ausente; si aparece, falla y el hook elimina sus IDs aunque haya
+fallado el escenario. Los datos de ejecuciones anteriores no se borran
+automáticamente: podrían pertenecer a terceros.
+
+Los escenarios negativos de registro comprueban un error de validación del
+frontend y usan correo único cuando hay datos. Con el flujo actual no se envía
+una solicitud de alta. La API de usuarios no permite eliminar cuentas (solo
+desactivarlas); si una regresión llegara a crear una cuenta, no existe una
+limpieza segura por API y habría que revisar ese registro aislado manualmente.
+Los escenarios negativos de autenticación no crean entidades; un login fallido
+puede modificar contadores de seguridad del usuario existente.
+
+La aserción de creación requiere el mensaje específico de éxito y una fila con
+el nombre esperado. La descripción del rol y el ID de categoría del template
+se comprueban en la fila correspondiente. Un mensaje de error o de carga no
+cumple esa aserción.
+
+Gradle ejecuta el motor `junit-platform-suite`; los runners eligen sus features.
+El filtro `--tests` de Gradle no limita los escenarios Cucumber anidados: en
+esta suite ejecuta los cuatro módulos. `-Pmodule=...` aplica el tag del feature
+como `cucumber.filter.tags` y selecciona únicamente los escenarios del módulo.
+El reporte de un módulo puede mostrar los otros nueve escenarios como `SKIPPED`
+por el filtro; la suite completa no excluye ninguno.
+`--rerun-tasks` evita reutilizar resultados de la tarea `test`.
+
+### Tiempos locales de referencia (30/11/2026)
+
+Medidos como tiempo total del comando Gradle, con Chrome y servicios locales;
+incluyen compilación y generación de reportes. Cada ejecución usó `clean` y
+`--rerun-tasks`.
+
+| Ejecución | Escenarios aprobados | Tiempo |
+|-----------|----------------------|--------|
+| Autenticación | 4/4 | 72,2 s |
+| Registro | 2/2 | 56,0 s |
+| Roles | 3/3 | 76,4 s |
+| Catálogo | 4/4 | 87,2 s |
+| Suite completa, pasada 1 | 13/13 | 200,4 s |
+| Suite completa, pasada 2 | 13/13 | 202,5 s |
+
+La suite completa tarda alrededor de 3 min 21 s en este entorno. El filtro
+por módulo reduce el tiempo de respuesta para cambios localizados.
 
 ### Pausa demo
 Para demos usar `-Ddemo.pausa=true -Ddemo.pausa.ms=800`.

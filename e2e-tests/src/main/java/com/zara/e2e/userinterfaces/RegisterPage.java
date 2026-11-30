@@ -27,6 +27,8 @@ public class RegisterPage extends PageObject {
 
     public static final Target MESSAGE =
             Target.the("mensaje de registro").locatedBy("#register-message");
+    public static final Target ERROR_MESSAGE =
+            Target.the("error de registro").locatedBy("#register-message.error");
 
     public static final Target LOGIN_LINK =
             Target.the("enlace ir al login").locatedBy("#go-to-login");

@@ -1,6 +1,7 @@
 package com.zara.e2e.models;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.UUID;
 
 /**
  * Generador de datos únicos para pruebas (timestamp + contador atómico).
@@ -12,7 +13,7 @@ public final class TestData {
     private TestData() { }
 
     private static String suffix() {
-        return System.currentTimeMillis() + "-" + COUNTER.getAndIncrement();
+        return UUID.randomUUID() + "-" + COUNTER.getAndIncrement();
     }
 
     public static String uniqueEmail() {
