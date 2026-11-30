@@ -16,6 +16,8 @@ import io.cucumber.java.es.Y;
 import net.serenitybdd.screenplay.actions.Click;
 import net.serenitybdd.screenplay.actors.OnStage;
 import net.serenitybdd.screenplay.ensure.Ensure;
+import net.serenitybdd.screenplay.matchers.WebElementStateMatchers;
+import net.serenitybdd.screenplay.waits.WaitUntil;
 
 public class AutenticacionStepDefinition {
 
@@ -51,8 +53,8 @@ public class AutenticacionStepDefinition {
     @Entonces("debería ver un mensaje de login que contenga {string}")
     public void deberiaVerMensajeLoginConteniendo(String fragmento) {
         OnStage.theActorInTheSpotlight().attemptsTo(
-                WaitForMessage.toAppear(LoginPage.MESSAGE),
-                Ensure.that(TheMessage.displayedOn(LoginPage.MESSAGE)).containsIgnoringCase(fragmento)
+                WaitUntil.the(LoginPage.ERROR_MESSAGE, WebElementStateMatchers.isVisible()),
+                Ensure.that(TheMessage.displayedOn(LoginPage.ERROR_MESSAGE)).containsIgnoringCase(fragmento)
         );
     }
 

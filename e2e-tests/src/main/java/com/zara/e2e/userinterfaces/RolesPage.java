@@ -23,6 +23,8 @@ public class RolesPage extends PageObject {
             Target.the("botón refrescar roles").locatedBy("#roles-refresh");
     public static final Target MESSAGE =
             Target.the("mensaje de roles").locatedBy("#roles-message");
+    public static final Target SUCCESS_MESSAGE =
+            Target.the("confirmación de creación de rol").locatedBy("#roles-message.success");
     public static final Target TABLE =
             Target.the("tabla de roles").locatedBy("#roles-table");
     public static final Target TABLE_BODY =
@@ -34,6 +36,13 @@ public class RolesPage extends PageObject {
         return Target.the("fila de rol " + name)
                 .locatedBy(String.format(
                         "//tbody[@id='roles-tbody']/tr[td[@data-testid='role-cell-name' and normalize-space()='%s']]",
+                        name));
+    }
+
+    public static Target descriptionForRow(String name) {
+        return Target.the("descripción del rol " + name)
+                .locatedBy(String.format(
+                        "//tbody[@id='roles-tbody']/tr[td[@data-testid='role-cell-name' and normalize-space()='%s']]/td[3]",
                         name));
     }
 

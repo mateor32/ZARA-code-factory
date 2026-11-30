@@ -72,13 +72,24 @@ dependencies {
 }
 
 test {
-    useJUnitPlatform()
+    // Suite runners select features; Cucumber scenarios are filtered by tag, not --tests.
+    useJUnitPlatform { includeEngines 'junit-platform-suite' }
+    if (project.hasProperty('module')) {
+        def moduleName = project.property('module').toString()
+        def validModules = ['autenticacion', 'registro', 'roles', 'catalogo']
+        if (!validModules.contains(moduleName)) {
+            throw new GradleException("Módulo E2E no válido: ${moduleName}. Usa uno de ${validModules}")
+        }
+    }
     testLogging {
         events "passed", "failed", "skipped"
         showStandardStreams = true
         exceptionFormat = 'full'
     }
     systemProperties System.getProperties()
+    if (project.hasProperty('module')) {
+        systemProperty 'cucumber.filter.tags', "@${project.property('module')}"
+    }
     // Fuerza UTF-8 en la JVM que ejecuta los tests (lectura de .feature, logs, etc.)
     systemProperty 'file.encoding', 'UTF-8'
     systemProperty 'cucumber.features.encoding', 'UTF-8'

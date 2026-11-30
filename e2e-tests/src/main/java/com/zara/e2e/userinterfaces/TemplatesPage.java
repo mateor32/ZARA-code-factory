@@ -25,6 +25,10 @@ public class TemplatesPage extends PageObject {
             Target.the("botón refrescar templates").locatedBy("#templates-refresh");
     public static final Target MESSAGE =
             Target.the("mensaje de templates").locatedBy("#templates-message");
+    public static final Target SUCCESS_MESSAGE =
+            Target.the("confirmación de creación de template").locatedBy("#templates-message.success");
+    public static final Target ERROR_MESSAGE =
+            Target.the("error de templates").locatedBy("#templates-message.error");
     public static final Target TABLE =
             Target.the("tabla de templates").locatedBy("#templates-table");
     public static final Target TABLE_BODY =
@@ -36,6 +40,13 @@ public class TemplatesPage extends PageObject {
         return Target.the("fila de template " + name)
                 .locatedBy(String.format(
                         "//tbody[@id='templates-tbody']/tr[td[@data-testid='template-cell-name' and normalize-space()='%s']]",
+                        name));
+    }
+
+    public static Target categoryForRow(String name) {
+        return Target.the("categoría del template " + name)
+                .locatedBy(String.format(
+                        "//tbody[@id='templates-tbody']/tr[td[@data-testid='template-cell-name' and normalize-space()='%s']]/td[3]",
                         name));
     }
 }

@@ -21,9 +21,5 @@ import org.junit.platform.suite.api.Suite;
         key = Constants.PLUGIN_PROPERTY_NAME,
         value = "pretty, summary, io.cucumber.core.plugin.SerenityReporterParallel"
 )
-@ConfigurationParameter(
-        key = Constants.FILTER_TAGS_PROPERTY_NAME,
-        value = "not @ignorar"
-)
 public class CatalogoRunner {
 }
