@@ -1,6 +1,6 @@
 # ZARA Supply Chain - Pruebas E2E (Serenity BDD + Screenplay + Cucumber)
 
-Proyecto de automatización end-to-end del frontend de **ZARA Supply Chain**, construido con **Serenity BDD**, el patrón **Screenplay** y **Cucumber + Gherkin en español**.
+Proyecto de automatización end-to-end del frontend de **ZARA Supply Chain**, construido con **Serenity BDD**, el patrón **Screenplay** y **Cucumber + Gherkin en inglés**.
 
 El frontend bajo prueba (ubicado en `../frontend`) consume la API pública
 `http://localhost:8081`.
@@ -40,19 +40,44 @@ e2e-tests/
     │   └── utils/            Constants, ActorMemory
     └── test/
         ├── java/com/zara/e2e/
-        │   ├── runners/Runner.java            (CucumberWithSerenity)
+        │   ├── runners/
+        │   │   ├── authentication/AuthenticationRunner.java
+        │   │   ├── registration/RegistrationRunner.java
+        │   │   ├── roles/RolesRunner.java
+        │   │   └── catalog/CatalogRunner.java
         │   └── stepdefinitions/
-        │       ├── Hooks.java                 (@Before: OnlineCast + actor)
-        │       ├── AuthStepDefinitions.java
-        │       ├── RegisterStepDefinitions.java
-        │       ├── RoleStepDefinitions.java
-        │       └── CatalogStepDefinitions.java
+        │       ├── Hooks.java                 (@Before/@After: OnlineCast, actor, limpieza)
+        │       ├── ScenarioData.java
+        │       ├── authentication/AuthenticationStepDefinition.java
+        │       ├── registration/RegistrationStepDefinition.java
+        │       ├── roles/RolesStepDefinition.java
+        │       └── catalog/CatalogStepDefinition.java
         └── resources/features/
-            ├── autenticacion.feature
-            ├── registro.feature
-            ├── roles.feature
-            └── catalogo.feature
+            ├── authentication/authentication.feature
+            ├── registration/registration.feature
+            ├── roles/roles.feature
+            └── catalog/catalog.feature
 ```
+
+---
+
+## Flujos E2E
+
+| # | Módulo (`-Pmodule`) | Flujo | Escenarios |
+|---|---------------------|-------|------------|
+| 1 | `authentication` | Login exitoso → dashboard | Successful login with valid credentials |
+| 2 | `authentication` | Login fallido (contraseña incorrecta / campos vacíos) | Failed login with wrong password · Failed login with empty fields |
+| 3 | `authentication` | Login → logout → vuelve al login | Log out from the dashboard |
+| 4 | `registration` | Validaciones del formulario de registro | Failed registration because passwords do not match · ... required fields are empty |
+| 5 | `roles` | Login → crear rol → aparece en lista | Create a new role · Create a role with a description |
+| 6 | `roles` | Login → crear rol → eliminar rol → ya no aparece | Delete a created role |
+| 7 | `catalog` | Login → crear categoría → aparece en lista | Create a new category with a unique name · ... with an explicit name |
+| 8 | `catalog` | Login → template sin categoría → rechazado (regla de negocio) | A template cannot be created without a category |
+| 9 | `catalog` | Login → crear categoría → crear template asociado → aparece en lista | Create a category and an associated template |
+
+Total: 4 features, 13 escenarios. Los textos esperados en los mensajes
+(`"credenciales"`, `"creada"`, `"no coinciden"`, ...) siguen en español porque
+son los textos que muestra el frontend.
 
 ---
 
@@ -83,6 +108,23 @@ Para apuntar a otra URL se usa:
 
 ---
 
+## Credenciales de prueba
+
+Las credenciales no están en los features ni en el código. Se leen del archivo
+`e2e-tests/.env`, que git ignora:
+
+```bash
+cp .env.example .env
+# luego completa E2E_ADMIN_EMAIL y E2E_ADMIN_PASSWORD en .env
+```
+
+También se pueden pasar como variables de entorno o con `-De2e.admin.email=...`
+y `-De2e.admin.password=...`, que tienen prioridad sobre el `.env`. Si faltan,
+la prueba falla con `Missing test credential ...`. La contraseña se escribe con
+la interacción `TypeSecret`, que no la muestra en el reporte de Serenity.
+
+---
+
 ## Ejecución de pruebas
 
 ```bash
@@ -90,10 +132,10 @@ Para apuntar a otra URL se usa:
 ./gradlew.bat clean test aggregate --rerun-tasks
 
 # Filtrando por tags
-./gradlew.bat clean test aggregate -Pmodule=autenticacion --rerun-tasks
-./gradlew.bat clean test aggregate -Pmodule=registro --rerun-tasks
+./gradlew.bat clean test aggregate -Pmodule=authentication --rerun-tasks
+./gradlew.bat clean test aggregate -Pmodule=registration --rerun-tasks
 ./gradlew.bat clean test aggregate -Pmodule=roles --rerun-tasks
-./gradlew.bat clean test aggregate -Pmodule=catalogo --rerun-tasks
+./gradlew.bat clean test aggregate -Pmodule=catalog --rerun-tasks
 
 # Con pausa demo (útil para presentaciones)
 ./gradlew test -Ddemo.pausa=true -Ddemo.pausa.ms=800

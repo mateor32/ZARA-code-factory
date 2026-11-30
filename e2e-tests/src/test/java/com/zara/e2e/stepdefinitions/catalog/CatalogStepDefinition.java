@@ -1,4 +1,4 @@
-package com.zara.e2e.stepdefinitions.catalogo;
+package com.zara.e2e.stepdefinitions.catalog;
 
 import com.zara.e2e.interactions.WaitForMessage;
 import com.zara.e2e.models.TestData;
@@ -11,9 +11,9 @@ import com.zara.e2e.userinterfaces.CategoriesPage;
 import com.zara.e2e.userinterfaces.TemplatesPage;
 import com.zara.e2e.utils.ActorMemory;
 import com.zara.e2e.stepdefinitions.ScenarioData;
-import io.cucumber.java.es.Cuando;
-import io.cucumber.java.es.Dado;
-import io.cucumber.java.es.Entonces;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 import net.serenitybdd.screenplay.Question;
 import net.serenitybdd.screenplay.actors.OnStage;
 import net.serenitybdd.screenplay.ensure.Ensure;
@@ -23,108 +23,112 @@ import net.serenitybdd.screenplay.matchers.WebElementStateMatchers;
 import net.serenitybdd.screenplay.abilities.BrowseTheWeb;
 import org.openqa.selenium.By;
 
-public class CatalogoStepDefinition {
+public class CatalogStepDefinition {
 
-    // --- Categorías ----------------------------------------------------------
+    // Success messages shown by the frontend (the UI is in Spanish).
+    private static final String CATEGORY_CREATED_MESSAGE = "Categoría creada correctamente";
+    private static final String TEMPLATE_CREATED_MESSAGE = "Template creado correctamente";
 
-    @Dado("que estoy en la sección de categorías")
-    public void queEstoyEnLaSeccionDeCategorias() {
+    // --- Categories ----------------------------------------------------------
+
+    @Given("I am on the categories section")
+    public void iAmOnTheCategoriesSection() {
         OnStage.theActorInTheSpotlight().attemptsTo(NavigateTo.the(NavigateTo.Section.CATEGORIES));
     }
 
-    @Cuando("creo una categoría con nombre único")
-    public void creoCategoriaNombreUnico() {
+    @When("I create a category with a unique name")
+    public void iCreateACategoryWithAUniqueName() {
         String name = TestData.uniqueCategoryName();
         OnStage.theActorInTheSpotlight().remember(ActorMemory.LAST_CATEGORY, name);
         ScenarioData.track("categorias", name);
         OnStage.theActorInTheSpotlight().attemptsTo(CreateCategory.withName(name));
     }
 
-    @Cuando("creo una categoría llamada {string}")
-    public void creoCategoriaLlamada(String name) {
+    @When("I create a category named {string}")
+    public void iCreateACategoryNamed(String name) {
         name = TestData.uniqueName(name);
         OnStage.theActorInTheSpotlight().remember(ActorMemory.LAST_CATEGORY, name);
         ScenarioData.track("categorias", name);
         OnStage.theActorInTheSpotlight().attemptsTo(CreateCategory.withName(name));
     }
 
-    @Entonces("la categoría creada debería aparecer en la lista de categorías")
-    public void laCategoriaCreadaDeberiaAparecer() {
+    @Then("the created category should appear in the categories list")
+    public void theCreatedCategoryShouldAppearInTheCategoriesList() {
         String name = OnStage.theActorInTheSpotlight().recall(ActorMemory.LAST_CATEGORY);
         Question<Boolean> containsIt = TheCategoryList.containsName(name);
         OnStage.theActorInTheSpotlight().attemptsTo(
-                WaitUntil.the(CategoriesPage.SUCCESS_MESSAGE, WebElementStateMatchers.containsText("Categoría creada correctamente")),
-                Ensure.that(TheMessage.displayedOn(CategoriesPage.SUCCESS_MESSAGE)).containsIgnoringCase("Categoría creada correctamente"),
+                WaitUntil.the(CategoriesPage.SUCCESS_MESSAGE, WebElementStateMatchers.containsText(CATEGORY_CREATED_MESSAGE)),
+                Ensure.that(TheMessage.displayedOn(CategoriesPage.SUCCESS_MESSAGE)).containsIgnoringCase(CATEGORY_CREATED_MESSAGE),
                 WaitUntil.the(CategoriesPage.rowByName(name), WebElementStateMatchers.isVisible()),
                 Ensure.that(containsIt).isTrue()
         );
     }
 
-    @Entonces("debería ver un mensaje de categorías que contenga {string}")
-    public void deberiaVerMensajeCategorias(String fragmento) {
+    @Then("I should see a categories message containing {string}")
+    public void iShouldSeeACategoriesMessageContaining(String fragment) {
         OnStage.theActorInTheSpotlight().attemptsTo(
                 WaitForMessage.toAppear(CategoriesPage.MESSAGE),
-                Ensure.that(TheMessage.displayedOn(CategoriesPage.MESSAGE)).containsIgnoringCase(fragmento)
+                Ensure.that(TheMessage.displayedOn(CategoriesPage.MESSAGE)).containsIgnoringCase(fragment)
         );
     }
 
     // --- Templates -----------------------------------------------------------
 
-    @Dado("que estoy en la sección de templates")
-    public void queEstoyEnLaSeccionDeTemplates() {
+    @Given("I am on the templates section")
+    public void iAmOnTheTemplatesSection() {
         OnStage.theActorInTheSpotlight().attemptsTo(NavigateTo.the(NavigateTo.Section.TEMPLATES));
     }
 
-    @Cuando("creo un template con nombre único")
-    public void creoTemplateNombreUnico() {
+    @When("I create a template with a unique name")
+    public void iCreateATemplateWithAUniqueName() {
         String name = TestData.uniqueTemplateName();
         OnStage.theActorInTheSpotlight().remember(ActorMemory.LAST_TEMPLATE, name);
         if (!ScenarioData.idsFor(BrowseTheWeb.as(OnStage.theActorInTheSpotlight()).getDriver(),
                 "templates", name).isEmpty()) {
-            throw new AssertionError("El nombre reservado ya existe antes del escenario: " + name);
+            throw new AssertionError("The reserved name already existed before the scenario: " + name);
         }
         ScenarioData.track("templates", name);
         OnStage.theActorInTheSpotlight().attemptsTo(CreateTemplate.withName(name));
     }
 
-    @Cuando("creo un template con nombre {string} y categoría {string}")
-    public void creoTemplateConCategoria(String name, String categoryName) {
+    @When("I create a template named {string} with category {string}")
+    public void iCreateATemplateNamedWithCategory(String name, String categoryName) {
         name = TestData.uniqueName(name);
         String createdCategory = OnStage.theActorInTheSpotlight().recall(ActorMemory.LAST_CATEGORY);
         if (createdCategory == null || !createdCategory.startsWith(categoryName + " ")) {
-            throw new AssertionError("La categoría del template no fue creada en este escenario: " + categoryName);
+            throw new AssertionError("The template category was not created in this scenario: " + categoryName);
         }
         OnStage.theActorInTheSpotlight().remember(ActorMemory.LAST_TEMPLATE, name);
         ScenarioData.track("templates", name);
         OnStage.theActorInTheSpotlight().attemptsTo(CreateTemplate.withNameAndCategory(name, createdCategory));
     }
 
-    @Entonces("el template creado debería aparecer en la lista de templates")
-    public void elTemplateCreadoDeberiaAparecer() {
+    @Then("the created template should appear in the templates list")
+    public void theCreatedTemplateShouldAppearInTheTemplatesList() {
         String name = OnStage.theActorInTheSpotlight().recall(ActorMemory.LAST_TEMPLATE);
         String categoryName = OnStage.theActorInTheSpotlight().recall(ActorMemory.LAST_CATEGORY);
         String categoryId = BrowseTheWeb.as(OnStage.theActorInTheSpotlight()).getDriver()
                 .findElement(By.xpath("//option[normalize-space()='" + categoryName + "']"))
                 .getAttribute("value");
         OnStage.theActorInTheSpotlight().attemptsTo(
-                WaitUntil.the(TemplatesPage.SUCCESS_MESSAGE, WebElementStateMatchers.containsText("Template creado correctamente")),
-                Ensure.that(TheMessage.displayedOn(TemplatesPage.SUCCESS_MESSAGE)).containsIgnoringCase("Template creado correctamente"),
+                WaitUntil.the(TemplatesPage.SUCCESS_MESSAGE, WebElementStateMatchers.containsText(TEMPLATE_CREATED_MESSAGE)),
+                Ensure.that(TheMessage.displayedOn(TemplatesPage.SUCCESS_MESSAGE)).containsIgnoringCase(TEMPLATE_CREATED_MESSAGE),
                 WaitUntil.the(TemplatesPage.rowByName(name), WebElementStateMatchers.isVisible()),
                 Ensure.that(Text.of(TemplatesPage.rowByName(name))).contains(name),
                 Ensure.that(Text.of(TemplatesPage.categoryForRow(name))).isEqualTo(categoryId)
         );
     }
 
-    @Entonces("debería ver un mensaje de templates que contenga {string}")
-    public void deberiaVerMensajeTemplates(String fragmento) {
+    @Then("I should see a templates message containing {string}")
+    public void iShouldSeeATemplatesMessageContaining(String fragment) {
         OnStage.theActorInTheSpotlight().attemptsTo(
                 WaitUntil.the(TemplatesPage.ERROR_MESSAGE, WebElementStateMatchers.isVisible()),
-                Ensure.that(TheMessage.displayedOn(TemplatesPage.ERROR_MESSAGE)).containsIgnoringCase(fragmento)
+                Ensure.that(TheMessage.displayedOn(TemplatesPage.ERROR_MESSAGE)).containsIgnoringCase(fragment)
         );
         String name = OnStage.theActorInTheSpotlight().recall(ActorMemory.LAST_TEMPLATE);
         if (!ScenarioData.idsFor(BrowseTheWeb.as(OnStage.theActorInTheSpotlight()).getDriver(),
                 "templates", name).isEmpty()) {
-            throw new AssertionError("Se creó inesperadamente el template sin categoría: " + name);
+            throw new AssertionError("The template without category was unexpectedly created: " + name);
         }
     }
 }

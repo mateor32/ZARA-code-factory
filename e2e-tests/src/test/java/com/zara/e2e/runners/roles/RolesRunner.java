@@ -7,16 +7,14 @@ import org.junit.platform.suite.api.SelectClasspathResource;
 import org.junit.platform.suite.api.Suite;
 
 /**
- * Runner del módulo de Roles.
- * Los escenarios incluyen antecedente de login, por eso también incluimos
- * los steps del módulo de autenticación en el glue.
+ * Roles module runner. Includes authentication steps for the login Background.
  */
 @Suite
 @IncludeEngines("cucumber")
 @SelectClasspathResource("features/roles")
 @ConfigurationParameter(
         key = Constants.GLUE_PROPERTY_NAME,
-        value = "com.zara.e2e.stepdefinitions.roles,com.zara.e2e.stepdefinitions.autenticacion,com.zara.e2e.stepdefinitions"
+        value = "com.zara.e2e.stepdefinitions.roles,com.zara.e2e.stepdefinitions.authentication,com.zara.e2e.stepdefinitions"
 )
 @ConfigurationParameter(
         key = Constants.PLUGIN_PROPERTY_NAME,

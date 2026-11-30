@@ -15,10 +15,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Hooks de Cucumber: configura el OnlineCast y el actor por defecto.
- * Entre escenarios limpia storage del navegador para evitar que una sesión
- * pasada deje al usuario ya logueado (que rompería pasos como
- * "Dado que estoy en la página de inicio de sesión").
+ * Cucumber hooks: sets up the OnlineCast and the default actor.
+ * Between scenarios it clears browser storage so that a previous session
+ * does not leave the user already logged in (which would break steps like
+ * "Given I am on the login page").
  */
 public class Hooks {
 
@@ -28,38 +28,38 @@ public class Hooks {
     public void setUpScenario(Scenario scenario) {
         ScenarioData.start();
         LOG.info("---------------------------------------------------------------");
-        LOG.info(" Escenario: {}", scenario.getName());
+        LOG.info(" Scenario: {}", scenario.getName());
         LOG.info("---------------------------------------------------------------");
         OnStage.setTheStage(new OnlineCast());
-        Actor usuario = OnStage.theActorCalled("Usuario");
+        Actor user = OnStage.theActorCalled("User");
         try {
-            WebDriver driver = BrowseTheWeb.as(usuario).getDriver();
+            WebDriver driver = BrowseTheWeb.as(user).getDriver();
             try {
                 driver.manage().window().maximize();
             } catch (Exception ignored) {
-                // En headless puede fallar maximize
+                // maximize may fail in headless mode
             }
-            // Si venimos de un escenario anterior con token en localStorage,
-            // el frontend redirige automáticamente al dashboard al pedir el
-            // login. Limpiamos storage navegando a about:blank primero (en
-            // chrome no se puede ejecutar JS en páginas data: o chrome://).
+            // If a previous scenario left a token in localStorage, the frontend
+            // redirects straight to the dashboard when the login is requested.
+            // Clear storage on a same-origin page first (Chrome cannot run JS on
+            // data: or chrome:// pages).
             try {
                 driver.get(com.zara.e2e.utils.Constants.BASE_URL + "/index.html");
                 ((JavascriptExecutor) driver).executeScript(
                         "window.localStorage.clear(); window.sessionStorage.clear();");
             } catch (Exception ignored) { }
         } catch (Exception ignored) {
-            // El driver aún no está activo: se crea al primer uso real.
+            // The driver is not active yet: it is created on first real use.
         }
     }
 
     @After
     public void tearDownScenario(Scenario scenario) {
-        LOG.info("Fin escenario: {} -> {}", scenario.getName(), scenario.getStatus());
+        LOG.info("End of scenario: {} -> {}", scenario.getName(), scenario.getStatus());
         List<String> cleanupErrors = new ArrayList<>();
         try {
-            Actor usuario = OnStage.theActorInTheSpotlight();
-            WebDriver driver = BrowseTheWeb.as(usuario).getDriver();
+            Actor user = OnStage.theActorInTheSpotlight();
+            WebDriver driver = BrowseTheWeb.as(user).getDriver();
             // API calls use the same authenticated session as the browser. Find by an
             // exact, scenario-generated name; never delete a pre-existing fixed name.
             for (ScenarioData.Created item : ScenarioData.reverseDependencyOrder()) {
@@ -73,18 +73,18 @@ public class Hooks {
                               .then(() => done('deleted')).catch(error => done('error: ' + error.message));
                             """, item.resource(), id);
                         if (!"deleted".equals(result)) {
-                            throw new IllegalStateException("No se eliminó el ID " + id + ": " + result);
+                            throw new IllegalStateException("Could not delete ID " + id + ": " + result);
                         }
                     }
                     if (!ScenarioData.idsFor(driver, item.resource(), item.name()).isEmpty()) {
-                        throw new IllegalStateException("Persisten registros con el nombre reservado");
+                        throw new IllegalStateException("Records with the reserved name still exist");
                     }
-                    LOG.info("Limpieza {} {}: {} ID(s) eliminados", item.resource(), item.name(), ids.size());
+                    LOG.info("Cleanup {} {}: {} ID(s) deleted", item.resource(), item.name(), ids.size());
                 } catch (Exception ex) {
                     cleanupErrors.add(item.resource() + "/" + item.name() + ": " + ex.getMessage());
                 }
             }
-            // Navegamos a una URL del mismo origen para poder limpiar storage.
+            // Navigate to a same-origin URL so storage can be cleared.
             try {
                 driver.get(com.zara.e2e.utils.Constants.BASE_URL + "/index.html");
                 ((JavascriptExecutor) driver).executeScript(
@@ -98,7 +98,7 @@ public class Hooks {
             OnStage.drawTheCurtain();
         }
         if (!cleanupErrors.isEmpty()) {
-            throw new AssertionError("No se pudo limpiar datos del escenario: " + cleanupErrors);
+            throw new AssertionError("Could not clean up scenario data: " + cleanupErrors);
         }
     }
 }

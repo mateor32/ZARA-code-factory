@@ -6,7 +6,7 @@
 
   Cómo correr:
     mvn clean verify
-    mvn verify -Dcucumber.filter.tags="@autenticacion"
+    mvn verify -Dcucumber.filter.tags="@authentication"
     mvn verify -Ddemo.pausa=true -Ddemo.pausa.ms=800
   Reporte Serenity:
     target/site/serenity/index.html

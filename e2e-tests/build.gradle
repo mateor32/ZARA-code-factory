@@ -76,9 +76,9 @@ test {
     useJUnitPlatform { includeEngines 'junit-platform-suite' }
     if (project.hasProperty('module')) {
         def moduleName = project.property('module').toString()
-        def validModules = ['autenticacion', 'registro', 'roles', 'catalogo']
+        def validModules = ['authentication', 'registration', 'roles', 'catalog']
         if (!validModules.contains(moduleName)) {
-            throw new GradleException("Módulo E2E no válido: ${moduleName}. Usa uno de ${validModules}")
+            throw new GradleException("Invalid E2E module: ${moduleName}. Use one of ${validModules}")
         }
     }
     testLogging {

@@ -1,4 +1,4 @@
-package com.zara.e2e.runners.autenticacion;
+package com.zara.e2e.runners.registration;
 
 import io.cucumber.junit.platform.engine.Constants;
 import org.junit.platform.suite.api.ConfigurationParameter;
@@ -7,20 +7,18 @@ import org.junit.platform.suite.api.SelectClasspathResource;
 import org.junit.platform.suite.api.Suite;
 
 /**
- * Runner del módulo de Autenticación.
- * Ejecuta los escenarios en features/autenticacion/*.feature con los steps
- * definidos en com.zara.e2e.stepdefinitions.autenticacion + hooks globales.
+ * Registration module runner.
  */
 @Suite
 @IncludeEngines("cucumber")
-@SelectClasspathResource("features/autenticacion")
+@SelectClasspathResource("features/registration")
 @ConfigurationParameter(
         key = Constants.GLUE_PROPERTY_NAME,
-        value = "com.zara.e2e.stepdefinitions.autenticacion,com.zara.e2e.stepdefinitions"
+        value = "com.zara.e2e.stepdefinitions.registration,com.zara.e2e.stepdefinitions"
 )
 @ConfigurationParameter(
         key = Constants.PLUGIN_PROPERTY_NAME,
         value = "pretty, summary, io.cucumber.core.plugin.SerenityReporterParallel"
 )
-public class AutenticacionRunner {
+public class RegistrationRunner {
 }

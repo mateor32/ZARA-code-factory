@@ -30,7 +30,5 @@ public final class Constants {
     public static final int SHORT_WAIT_SECONDS   = 3;
     public static final int LONG_WAIT_SECONDS    = 20;
 
-    // Credenciales por defecto (para entornos demo)
-    public static final String DEFAULT_ADMIN_EMAIL    = "admin@zara.com";
-    public static final String DEFAULT_ADMIN_PASSWORD = "Admin123*";
+    // Credentials are not stored here: see Credentials (environment variables).
 }

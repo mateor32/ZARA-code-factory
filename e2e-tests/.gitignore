@@ -8,3 +8,9 @@ out/
 site/
 logs/
 *.log
+
+# Local test credentials
+.env
+
+# Saved Serenity reports
+reports/

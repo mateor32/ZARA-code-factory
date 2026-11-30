@@ -44,17 +44,17 @@ public final class ScenarioData {
                   done({ids}); return;
                 }
               }
-              throw new Error('Se alcanzó el límite de paginación al buscar ' + resource);
+              throw new Error('Pagination limit reached while searching ' + resource);
             })().catch(error => done({error: error.message}));
             """, resource, name);
         if (!(result instanceof Map<?, ?> response)) {
-            throw new IllegalStateException("Respuesta inesperada al consultar " + resource);
+            throw new IllegalStateException("Unexpected response when querying " + resource);
         }
         if (response.containsKey("error")) {
-            throw new IllegalStateException("No se pudo consultar " + resource + ": " + response.get("error"));
+            throw new IllegalStateException("Could not query " + resource + ": " + response.get("error"));
         }
         if (!(response.get("ids") instanceof List<?> ids)) {
-            throw new IllegalStateException("La consulta no devolvió IDs para " + resource);
+            throw new IllegalStateException("The query returned no IDs for " + resource);
         }
         return ids.stream().map(String::valueOf).toList();
     }

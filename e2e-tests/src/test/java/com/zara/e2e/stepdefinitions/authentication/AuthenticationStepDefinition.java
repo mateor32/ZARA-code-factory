@@ -1,4 +1,4 @@
-package com.zara.e2e.stepdefinitions.autenticacion;
+package com.zara.e2e.stepdefinitions.authentication;
 
 import com.zara.e2e.interactions.WaitForMessage;
 import com.zara.e2e.questions.TheCurrentPage;
@@ -9,69 +9,76 @@ import com.zara.e2e.tasks.OpenPage;
 import com.zara.e2e.userinterfaces.DashboardPage;
 import com.zara.e2e.userinterfaces.LoginPage;
 import com.zara.e2e.utils.Constants;
-import io.cucumber.java.es.Cuando;
-import io.cucumber.java.es.Dado;
-import io.cucumber.java.es.Entonces;
-import io.cucumber.java.es.Y;
+import io.cucumber.java.en.And;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 import net.serenitybdd.screenplay.actions.Click;
 import net.serenitybdd.screenplay.actors.OnStage;
 import net.serenitybdd.screenplay.ensure.Ensure;
 import net.serenitybdd.screenplay.matchers.WebElementStateMatchers;
 import net.serenitybdd.screenplay.waits.WaitUntil;
 
-public class AutenticacionStepDefinition {
+public class AuthenticationStepDefinition {
 
-    @Dado("que estoy en la página de inicio de sesión")
-    public void queEstoyEnLaPaginaDeInicioDeSesion() {
+    @Given("I am on the login page")
+    public void iAmOnTheLoginPage() {
         OnStage.theActorInTheSpotlight().attemptsTo(
                 OpenPage.at(Constants.PATH_LOGIN)
         );
     }
 
-    @Cuando("ingreso las credenciales {string} y {string}")
-    public void ingresoLasCredenciales(String email, String password) {
+    @When("I enter the credentials {string} and {string}")
+    public void iEnterTheCredentials(String email, String password) {
         OnStage.theActorInTheSpotlight().attemptsTo(
                 Login.withCredentials(email, password)
         );
     }
 
-    @Cuando("inicio sesión como administrador por defecto")
-    public void inicioSesionComoAdministrador() {
+    @When("I log in as the administrator")
+    public void iLogInAsTheAdministrator() {
         OnStage.theActorInTheSpotlight().attemptsTo(
-                Login.asDefaultAdmin()
+                Login.asAdministrator()
         );
     }
 
-    @Entonces("debería ver el dashboard")
-    public void deberiaVerElDashboard() {
+    @When("I log in as the administrator with an invalid password")
+    public void iLogInAsTheAdministratorWithAnInvalidPassword() {
+        OnStage.theActorInTheSpotlight().attemptsTo(
+                Login.asAdministratorWithInvalidPassword()
+        );
+    }
+
+    @Then("I should see the dashboard")
+    public void iShouldSeeTheDashboard() {
         OnStage.theActorInTheSpotlight().attemptsTo(
                 WaitForMessage.toAppear(DashboardPage.TITLE),
                 Ensure.that(TheCurrentPage.url()).contains("dashboard")
         );
     }
 
-    @Entonces("debería ver un mensaje de login que contenga {string}")
-    public void deberiaVerMensajeLoginConteniendo(String fragmento) {
+    @Then("I should see a login message containing {string}")
+    public void iShouldSeeALoginMessageContaining(String fragment) {
         OnStage.theActorInTheSpotlight().attemptsTo(
                 WaitUntil.the(LoginPage.ERROR_MESSAGE, WebElementStateMatchers.isVisible()),
-                Ensure.that(TheMessage.displayedOn(LoginPage.ERROR_MESSAGE)).containsIgnoringCase(fragmento)
+                Ensure.that(TheMessage.displayedOn(LoginPage.ERROR_MESSAGE)).containsIgnoringCase(fragment)
         );
     }
 
-    @Cuando("cierro la sesión")
-    public void cierroLaSesion() {
+    @When("I log out")
+    public void iLogOut() {
         OnStage.theActorInTheSpotlight().attemptsTo(Logout.now());
     }
 
-    @Entonces("debería volver a la página de inicio de sesión")
-    public void deberiaVolverAlLogin() {
+    @Then("I should be back on the login page")
+    public void iShouldBeBackOnTheLoginPage() {
         OnStage.theActorInTheSpotlight().attemptsTo(
                 Ensure.that(TheCurrentPage.url()).contains("index.html")
         );
     }
 
-    @Y("hago clic en el enlace de registro")
-    public void hagoClickEnEnlaceRegistro() {
+    @And("I click on the registration link")
+    public void iClickOnTheRegistrationLink() {
         OnStage.theActorInTheSpotlight().attemptsTo(
                 Click.on(LoginPage.REGISTER_LINK)
         );
